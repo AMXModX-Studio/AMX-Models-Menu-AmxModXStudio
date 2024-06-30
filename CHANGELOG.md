@@ -8,3 +8,8 @@
 + Add Const MenuId
 + Add Defines
 + Add `plugin precache`
+
+0.2.1
++ Add parse file, save Model Data and precache
++ Fix `sTypeModel`
+

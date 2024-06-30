@@ -17,7 +17,7 @@ new const MENU_MAN_MODELS_ID[] = "Man Models Menu"
 new const MENU_WOMAN_MODELS_ID[] = "Woman Models Menu"
 
 enum _: eModelData {
-	eTypeKey,
+	eTypeKey[MAX_NAME_LENGTH],
 	eModelPath[MAX_RESOURCE_PATH_LENGTH],
 	eModelName[MAX_NAME_LENGTH]
 };
@@ -47,15 +47,46 @@ public plugin_precache() {
 		new hFile = fopen(sPath, "rt");
 		if(hFile) {
 			new sBuffer[128];
-			new sTypeModel;
+			new sTypeModel[MAX_NAME_LENGTH];
 			new sModelPath[MAX_RESOURCE_PATH_LENGTH];
 			new sModelName[MAX_NAME_LENGTH]
 
 			while(!feof(hFile)) {
 				fgets(hFile, sBuffer, charsmax(sBuffer));
+				trim(sBuffer);
 
-				if(sBuffer[0] == EOS || sBuffer[0] == ';')
-					continue;
+				if(sBuffer[0] == EOS || sBuffer[0] == ';') continue;
+
+				if(parse(sBuffer, 
+					sTypeModel, charsmax(sTypeModel), 
+					sModelPath, charsmax(sModelPath), 
+					sModelName, charsmax(sModelName)
+				) == 3) {
+					if(sTypeModel[0] == 'w' || sTypeModel[0] == 'm') {
+						new sModel[64];
+						formatex(sModel, charsmax(sModel), "models/player/%s/%s.mdl", sModelPath, sModelPath);
+						if(file_exists(sModel)) {
+							if(sModelName[0]) {
+								precache_model(sModel);
+
+								new sModelData[eModelData];
+								sModelData[eTypeKey] = sTypeModel;
+								sModelData[eModelPath] = sModelPath;
+								sModelData[eModelName] = sModelName;
+								ArrayPushArray(g_aModels, sModelData);
+							}
+							else {
+								log_amx("[WARNING] No Name for Model '%s'.", sModelPath);
+							}
+						}
+						else {
+							log_amx("[WARNING] Model '%s' not found.", sModelPath);
+						}
+					}
+					else {
+						log_amx("[WARNING] Incorrect Key for Model '%s'.", sModelPath);
+					}
+				}
 			}
 		}
 	}
