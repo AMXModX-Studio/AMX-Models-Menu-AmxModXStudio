@@ -62,9 +62,15 @@ public plugin_precache() {
 	}
 }
 
+public plugin_init() {
+	RegisterHookChain(RG_CBasePlayer_Spawn, "fwdPlayerSpawn_Post", true);
+	RegisterHookChain(RG_CBasePlayer_SetClientUserInfoModel, "fwdSetClientUserInfoModel_Pre", false);
+}
+
 @TakeOff(iPlayer) {
 	SetGlobalTransTarget(iPlayer);
 	client_print_color(iPlayer, print_team_default, "^1[^4%l^1 ^3%l", "CM_PREFIX", "CM_CHAT_TAKEOFF");
+	g_sPlayerModel[eEnable] = false;
 	g_sPlayerModel[iPlayer][eModel] = -1;
 	if(is_user_alive(iPlayer)) {
 		rg_reset_user_model(iPlayer);
@@ -76,8 +82,33 @@ public plugin_precache() {
 
 	SetGlobalTransTarget(iPlayer);
 	client_print_color(iPlayer, print_team_default, "^1[^4%l^1 ^3%l", "CM_PREFIX", "CM_CHAT_TAKEON", aModelData[eModelName]);
+	g_sPlayerModel[eEnable] = true;
 	g_sPlayerModel[iPlayer][eModel] = iModel;
 	if(is_user_alive(iPlayer)) {
 		rg_set_user_model(iPlayer, aModelData[eModelPath]);
 	}
+}
+
+public fwdPlayerSpawn_Post(iPlayer)
+{
+	if(!is_user_alive(iPlayer))
+		return;
+	
+	new aModelData[eModelData];
+	if(g_sPlayerModel[eEnable]) {
+		ArrayGetArray(g_aModels, g_sPlayerModel[iPlayer][eModel], aModelData);
+		rg_set_user_model(iPlayer, aModelData[eModelPath]);
+	}
+}
+
+public fwdSetClientUserInfoModel_Pre(const iPlayer, infobuffer[], szNewModel[])
+{
+	new aModelData[eModelData];
+	if(g_sPlayerModel[eEnable]) {
+		ArrayGetArray(g_aModels, g_sPlayerModel[iPlayer][eModel], aModelData);
+
+		if(strcmp(szNewModel, aModelData[eModelPath]) != 0)
+			SetHookChainArg(3, ATYPE_STRING, aModelData[eModelPath]);
+	}		
+	return HC_CONTINUE;
 }
