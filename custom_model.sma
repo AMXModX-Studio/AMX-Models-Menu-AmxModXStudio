@@ -187,3 +187,23 @@ Show_ManMenu(iPlayer, iPage = 0) {
 
 	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_MAN_MODELS_ID);
 }
+
+@Handle_ManMenu(iPlayer, iKey) {
+	if(iKey == 9) {
+		return PLUGIN_HANDLED;
+	}
+	switch(iKey) {
+		case 7: {
+			return Show_ManMenu(iPlayer, ++g_iMenuPosition[iPlayer]);
+		}
+		case 8:{
+			return Show_ManMenu(iPlayer, --g_iMenuPosition[iPlayer]);
+		}
+		default: {
+			new iModelId = ArrayGetCell(g_aMenuItems[iPlayer], g_iMenuPosition[iPlayer] * MODELS_PER_PAGE + iKey);
+			@TakeOn(iPlayer, iModelId);
+			return Show_ManMenu(iPlayer, g_iMenuPosition[iPlayer]);
+		}
+	}
+	return PLUGIN_HANDLED;
+}
