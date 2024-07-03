@@ -46,3 +46,6 @@
 0.10.1 
 + Fix dublicate
 + Fix var's on function's for takeon/takeoff custom model
+
+0.11
++ Add dictionary

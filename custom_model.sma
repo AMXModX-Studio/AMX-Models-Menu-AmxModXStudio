@@ -2,7 +2,7 @@
 #include <reapi>
 
 #define AUTHOR "NightMira"
-#define VERSION "1.0"
+#define VERSION "0.11"
 #define PLUGIN "[ReAPI] Custom Model + Menu"
 
 #define ACCESS ADMIN_LEVEL_H
@@ -102,6 +102,9 @@ public plugin_init() {
 	for(new i = 0; i < sizeof(cmds); i++) {
 		register_clcmd(cmds[i], "@command_Menu");
 	}
+
+	register_dictionary("custom_model.txt");
+
 	register_menucmd(register_menuid(MENU_MAIN_ID), 1023, "@Handel_MainMenu");
 	register_menucmd(register_menuid(MENU_MAN_MODELS_ID), 1023, "@Handle_ManMenu");
 	register_menucmd(register_menuid(MENU_WOMAN_MODELS_ID), 1023, "@Handle_WomanMenu");
