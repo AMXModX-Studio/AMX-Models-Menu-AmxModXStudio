@@ -9,7 +9,40 @@
 + Add Defines
 + Add `plugin precache`
 
-0.2.1
+0.3
 + Add parse file, save Model Data and precache
 + Fix `sTypeModel`
 
+0.4
++ Add register's cmd
++ Add register's menu
++ Add function for cmd's
+
+0.5
++ Add Main meun
+
+0.5.1 
++ Fix
+
+0.6
++ Add var's for Dynamic menu
++ Replace style's menu
++ Add Man models menu
+
+0.7
++ Add Handle function for Man models menu
+
+0.8
++ Add Woman models menu
+
+0.9 
++ Add var to enum Player Data
++ Add function's for takeon/takeoff custom model
+
+0.10
++ Add forward functions
++ Fix function's for takeon/takeoff custom model
+
+0.10.1 
++ Fix dublicate
++ Fix var's on function's for takeon/takeoff custom model
