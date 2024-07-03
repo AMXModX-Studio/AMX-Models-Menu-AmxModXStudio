@@ -49,3 +49,6 @@
 
 0.11
 + Add dictionary
+
+0.11.1
++ Fix #2
