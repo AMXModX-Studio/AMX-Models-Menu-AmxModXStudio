@@ -7,7 +7,7 @@
 
 #define ACCESS ADMIN_LEVEL_H
 
-new const MODELS_PER_PAGE = 8;
+new const MODELS_PER_PAGE = 7;
 
 new const CUSTOM_MODELS_DIR[] = "custom_models";
 new const CUSTOM_MODELS_FILE[] = "custom_models.ini";
@@ -27,6 +27,8 @@ enum _: ePlayerData {
 	eModel
 }
 new g_sPlayerModel[MAX_PLAYERS + 1][ePlayerData];
+
+new Array:g_aMenuItems[MAX_PLAYERS + 1], g_iMenuPosition[MAX_PLAYERS + 1];
 new Array:g_aModels;
 
 public plugin_precache() {
@@ -84,19 +86,19 @@ public plugin_init() {
 Show_MainMenu(iPlayer) {
 	SetGlobalTransTarget(iPlayer);
 
-	new sMenu[512], iKeys = (1<<1|1<<2|1<<9), 
+	new sMenu[MAX_MENU_LENGTH], iKeys = (1<<1|1<<2|1<<9), 
 	iLen = formatex(sMenu, charsmax(sMenu), "\w%l^n^n", "CM_MENU_MAIN_TITLE");
 	if(g_sPlayerModel[iPlayer][eEnable]) {
-		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\w1. \y%l^n", "CM_MENU_MAIN_TAKEOFF");
+		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r1. \y%l^n", "CM_MENU_MAIN_TAKEOFF");
 		iKeys |= (1<<0);
 	}
 	else {
 		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\d1. %l^n", "CM_MENU_MAIN_TAKEOFF");
 	}
-	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\w2. \y%l^n", "CM_MENU_MAIN_MAN");
-	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\w3. \y%l^n", "CM_MENU_MAIN_WOMAN");
+	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r2. \y%l^n", "CM_MENU_MAIN_MAN");
+	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r3. \y%l^n", "CM_MENU_MAIN_WOMAN");
 
-	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\w0. \r%l", "CM_MENU_EXIT");
+	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
 	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_MAIN_ID);
 }
 
@@ -114,4 +116,74 @@ Show_MainMenu(iPlayer) {
 		}
 	}
 	return 0;
+}
+
+Show_ManMenu(iPlayer, iPage = 0) {
+	if(iPage < 0) return Show_MainMenu(iPlayer);
+
+	ArrayClear(g_aMenuItems[iPlayer]);
+
+	new iAllModelsNum = ArraySize(g_aModels);
+	new aModelData[eModelData];
+
+	for(new i = 0; i < iAllModelsNum; i++) {
+		ArrayGetArray(g_aModels, i, aModelData);
+		if(aModelData[eTypeKey] == 'm') {
+			ArrayPushCell(g_aMenuItems[iPlayer], i);
+		}
+	}
+
+	new iItemNum = ArraySize(g_aMenuItems[iPlayer]);
+	new bool:bSinglePage = bool:(iItemNum < 10);
+	new iItemPerPage = bSinglePage ? 9 : MODELS_PER_PAGE;
+	new i = min(iPage * iItemPerPage, iItemNum);
+	new iStart = i - (i % iItemPerPage);
+	new iEnd = min(iStart + iItemPerPage, iItemNum);
+
+	g_iMenuPosition[iPlayer] = iStart / iItemPerPage;
+
+	new sMenu[MAX_MENU_LENGTH], iItem, iKeys, iModel, iLen;
+
+	SetGlobalTransTarget(iPlayer);
+
+	if(bSinglePage) {
+		iLen = formatex(sMenu, charsmax(sMenu), "\w%l^n^n", "CM_MENU_MAN_TITLE");
+	}
+	else {
+		iLen = formatex(sMenu, charsmax(sMenu), "\w%l \r[%d|%d]^n^n", "CM_MENU_MAN_TITLE", g_iMenuPosition[iPlayer]+1, ((iItemNum - 1) / iItemPerPage) + 1);
+	}
+
+	for(i = iStart; i < iEnd; i++, iItem++) {
+		iModel = ArrayGetCell(g_aMenuItems[iPlayer], i);
+		ArrayGetArray(g_aModels, iModel, aModelData);
+
+		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r%d. \y%s^n", iItem + 1, aModelData[eModelName]);
+		iKeys |= (1<< iItem);
+	}
+
+	if(bSinglePage) {
+		for(i = iItem; i < MODELS_PER_PAGE; i++) {
+			iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n");
+		}
+
+		if(iEnd < iItemNum) {
+			iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r8. %l", "CM_MENU_NEXT");
+			iKeys |= (1<<7);
+		}
+		else if(g_iMenuPosition[iPlayer]) {
+			iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\d8. %l", "CM_MENU_NEXT");
+		}
+		if (g_iMenuPosition[iPlayer]) {
+            iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r9. %l", "CM_MENU_BACK");
+            iKeys |= (1<<8);
+        }
+		else {
+            iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\d9. %l", "CM_MENU_BACK");
+		}
+	}
+
+	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. &l", "CM_MENU_EXIT");
+	iKeys |= (1<<9);
+
+	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_MAN_MODELS_ID);
 }
