@@ -2,7 +2,7 @@
 #include <reapi>
 
 #define AUTHOR "NightMira"
-#define VERSION "0.11"
+#define VERSION "0.11.1"
 #define PLUGIN "[ReAPI] Custom Model + Menu"
 
 #define ACCESS ADMIN_LEVEL_H
@@ -100,7 +100,7 @@ public plugin_init() {
 		"say /mdpl", "say_team /mdpl", "mdpl"
 	};
 	for(new i = 0; i < sizeof(cmds); i++) {
-		register_clcmd(cmds[i], "@command_Menu");
+		register_clcmd(cmds[i], "@Command_Menu");
 	}
 
 	register_dictionary("custom_model.txt");
