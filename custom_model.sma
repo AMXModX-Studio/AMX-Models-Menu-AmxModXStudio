@@ -60,3 +60,23 @@ public plugin_precache() {
 		}
 	}
 }
+
+public plugin_init() {
+	new const cmds[][] = {
+		"say /mdpl", "say_team /mdpl", "mdpl"
+	};
+	for(new i = 0; i < sizeof(cmds); i++) {
+		register_clcmd(cmds[i], "@command_Menu");
+	}
+	register_menucmd(register_menuid(MENU_MAIN_ID), 1023, "@Handel_MainMenu");
+	register_menucmd(register_menuid(MENU_MAN_MODELS_ID), 1023, "@Handle_ManMenu");
+	register_menucmd(register_menuid(MENU_WOMAN_MODELS_ID), 1023, "@Handle_WomanMenu");
+}
+
+@Command_Menu(iPlayer) {
+	new iFlags = get_user_flags(iPlayer);
+	if(iFlags & ACCESS) {
+		return Show_MainMenu(iPlayer);
+	}
+	return 0;
+}
