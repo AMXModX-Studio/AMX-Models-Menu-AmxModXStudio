@@ -26,7 +26,7 @@ enum _: ePlayerData {
 	eEnable,
 	eModel
 }
-new g_sPlayerModel[MAX_PLAYERS + 1];
+new g_sPlayerModel[MAX_PLAYERS + 1][ePlayerData];
 new Array:g_aModels;
 
 public plugin_precache() {
