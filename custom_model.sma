@@ -80,3 +80,38 @@ public plugin_init() {
 	}
 	return 0;
 }
+
+Show_MainMenu(iPlayer) {
+	SetGlobalTransTarget(iPlayer);
+
+	new sMenu[512], iKeys = (1<<1|1<<2|1<<9), 
+	iLen = formatex(sMenu, charsmax(sMenu), "\w%l^n^n", "CM_MENU_MAIN_TITLE");
+	if(g_sPlayerModel[iPlayer][eEnable]) {
+		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\w1. \y%l^n", "CM_MENU_MAIN_TAKEOFF");
+		iKeys |= (1<<0);
+	}
+	else {
+		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\d1. %l^n", "CM_MENU_MAIN_TAKEOFF");
+	}
+	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\w2. \y%l^n", "CM_MENU_MAIN_MAN");
+	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\w3. \y%l^n", "CM_MENU_MAIN_WOMAN");
+
+	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\w0. \r%l", "CM_MENU_EXIT");
+	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_MAIN_ID);
+}
+
+@Handel_MainMenu(iPlayer, iKey) {
+	switch(iKey) {
+		case 0: {
+			@TakeOff(iPlayer);
+			return Show_MainMenu(iPlayer);
+		}
+		case 1: {
+			return Show_ManMenu(iPlayer);
+		}
+		case 2: {
+			return Show_WomanMenu(iPlayer);
+		}
+	}
+	return 0;
+}
