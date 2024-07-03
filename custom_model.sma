@@ -105,6 +105,10 @@ public plugin_init() {
 	register_menucmd(register_menuid(MENU_MAIN_ID), 1023, "@Handel_MainMenu");
 	register_menucmd(register_menuid(MENU_MAN_MODELS_ID), 1023, "@Handle_ManMenu");
 	register_menucmd(register_menuid(MENU_WOMAN_MODELS_ID), 1023, "@Handle_WomanMenu");
+
+	RegisterHookChain(RG_CBasePlayer_Spawn, "fwdPlayerSpawn_Post", true);
+	RegisterHookChain(RG_CBasePlayer_SetClientUserInfoModel, "fwdSetClientUserInfoModel_Pre", false);
+
 }
 
 @Command_Menu(iPlayer) {
@@ -330,15 +334,10 @@ Show_WomanMenu(iPlayer, iPage = 0) {
 	return PLUGIN_HANDLED;
 }
 
-public plugin_init() {
-	RegisterHookChain(RG_CBasePlayer_Spawn, "fwdPlayerSpawn_Post", true);
-	RegisterHookChain(RG_CBasePlayer_SetClientUserInfoModel, "fwdSetClientUserInfoModel_Pre", false);
-}
-
 @TakeOff(iPlayer) {
 	SetGlobalTransTarget(iPlayer);
 	client_print_color(iPlayer, print_team_default, "^1[^4%l^1 ^3%l", "CM_PREFIX", "CM_CHAT_TAKEOFF");
-	g_sPlayerModel[eEnable] = false;
+	g_sPlayerModel[iPlayer][eEnable] = false;
 	g_sPlayerModel[iPlayer][eModel] = -1;
 	if(is_user_alive(iPlayer)) {
 		rg_reset_user_model(iPlayer);
@@ -350,7 +349,7 @@ public plugin_init() {
 
 	SetGlobalTransTarget(iPlayer);
 	client_print_color(iPlayer, print_team_default, "^1[^4%l^1 ^3%l", "CM_PREFIX", "CM_CHAT_TAKEON", aModelData[eModelName]);
-	g_sPlayerModel[eEnable] = true;
+	g_sPlayerModel[iPlayer][eEnable] = true;
 	g_sPlayerModel[iPlayer][eModel] = iModel;
 	if(is_user_alive(iPlayer)) {
 		rg_set_user_model(iPlayer, aModelData[eModelPath]);
@@ -363,7 +362,7 @@ public fwdPlayerSpawn_Post(iPlayer)
 		return;
 	
 	new aModelData[eModelData];
-	if(g_sPlayerModel[eEnable]) {
+	if(g_sPlayerModel[iPlayer][eEnable]) {
 		ArrayGetArray(g_aModels, g_sPlayerModel[iPlayer][eModel], aModelData);
 		rg_set_user_model(iPlayer, aModelData[eModelPath]);
 	}
@@ -372,7 +371,7 @@ public fwdPlayerSpawn_Post(iPlayer)
 public fwdSetClientUserInfoModel_Pre(const iPlayer, infobuffer[], szNewModel[])
 {
 	new aModelData[eModelData];
-	if(g_sPlayerModel[eEnable]) {
+	if(g_sPlayerModel[iPlayer][eEnable]) {
 		ArrayGetArray(g_aModels, g_sPlayerModel[iPlayer][eModel], aModelData);
 
 		if(strcmp(szNewModel, aModelData[eModelPath]) != 0)
