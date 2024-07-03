@@ -24,6 +24,7 @@ enum _: eModelData {
 
 enum _: ePlayerData {
 	eEnable,
+	eDefault[MAX_NAME_LENGTH],
 	eModel
 }
 new g_sPlayerModel[MAX_PLAYERS + 1];
@@ -58,5 +59,25 @@ public plugin_precache() {
 					continue;
 			}
 		}
+	}
+}
+
+@TakeOff(iPlayer) {
+	SetGlobalTransTarget(iPlayer);
+	client_print_color(iPlayer, print_team_default, "^1[^4%l^1 ^3%l", "CM_PREFIX", "CM_CHAT_TAKEOFF");
+	g_sPlayerModel[iPlayer][eModel] = -1;
+	if(is_user_alive(iPlayer)) {
+		rg_reset_user_model(iPlayer);
+	}
+}
+@TakeOn(iPlayer, iModel) {
+	new aModelData[eModelData];
+	ArrayGetArray(g_aModels, iModel, aModelData);
+
+	SetGlobalTransTarget(iPlayer);
+	client_print_color(iPlayer, print_team_default, "^1[^4%l^1 ^3%l", "CM_PREFIX", "CM_CHAT_TAKEON", aModelData[eModelName]);
+	g_sPlayerModel[iPlayer][eModel] = iModel;
+	if(is_user_alive(iPlayer)) {
+		rg_set_user_model(iPlayer, aModelData[eModelPath]);
 	}
 }
