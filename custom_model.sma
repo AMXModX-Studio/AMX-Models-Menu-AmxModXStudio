@@ -2,10 +2,12 @@
 #include <reapi>
 
 #define AUTHOR "NightMira"
-#define VERSION "0.11.1"
+#define VERSION "0.11.3"
 #define PLUGIN "[ReAPI] Custom Model + Menu"
 
 #define ACCESS ADMIN_LEVEL_H
+
+native cam(id);
 
 new const MODELS_PER_PAGE = 7;
 
@@ -39,12 +41,12 @@ public plugin_precache() {
 
 	new sPath[MAX_RESOURCE_PATH_LENGTH];
 	get_localinfo("amxx_configsdir", sPath, charsmax(sPath));
-	formatex(sPath, charsmax(sPath), "/%s", CUSTOM_MODELS_DIR);
+	formatex(sPath, charsmax(sPath), "%s/%s",sPath, CUSTOM_MODELS_DIR);
 
 	if(!dir_exists(sPath))
 		mkdir(sPath);
 
-	formatex(sPath, charsmax(sPath), "/%s", CUSTOM_MODELS_FILE);
+	formatex(sPath, charsmax(sPath), "%s/%s",sPath, CUSTOM_MODELS_FILE);
 
 	if(file_exists(sPath)) {
 		new hFile = fopen(sPath, "rt");
@@ -93,6 +95,9 @@ public plugin_precache() {
 			}
 		}
 	}
+	else {
+		set_fail_state("[CM] File '%s' not found!", sPath);
+	}
 }
 
 public plugin_init() {
@@ -130,7 +135,7 @@ public plugin_init() {
 Show_MainMenu(iPlayer) {
 	SetGlobalTransTarget(iPlayer);
 
-	new sMenu[MAX_MENU_LENGTH], iKeys = (1<<1|1<<2|1<<9), 
+	new sMenu[MAX_MENU_LENGTH], iKeys = (1<<1|1<<2|1<<3|1<<9), 
 	iLen = formatex(sMenu, charsmax(sMenu), "\w%l^n^n", "CM_MENU_MAIN_TITLE");
 	if(g_sPlayerModel[iPlayer][eEnable]) {
 		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r1. \y%l^n", "CM_MENU_MAIN_TAKEOFF");
@@ -141,6 +146,8 @@ Show_MainMenu(iPlayer) {
 	}
 	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r2. \y%l^n", "CM_MENU_MAIN_MAN");
 	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r3. \y%l^n", "CM_MENU_MAIN_WOMAN");
+
+	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r4. \yCamera^n");
 
 	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
 	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_MAIN_ID);
@@ -158,6 +165,7 @@ Show_MainMenu(iPlayer) {
 		case 2: {
 			return Show_WomanMenu(iPlayer);
 		}
+		case 3: cam(iPlayer);
 	}
 	return 0;
 }
@@ -217,17 +225,11 @@ Show_ManMenu(iPlayer, iPage = 0) {
 		else if(g_iMenuPosition[iPlayer]) {
 			iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\d8. %l", "CM_MENU_NEXT");
 		}
-		if (g_iMenuPosition[iPlayer]) {
-            iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r9. %l", "CM_MENU_BACK");
-            iKeys |= (1<<8);
-        }
-		else {
-            iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\d9. %l", "CM_MENU_BACK");
-		}
 	}
 
-	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. &l", "CM_MENU_EXIT");
-	iKeys |= (1<<9);
+	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r9. %l", "CM_MENU_BACK");
+	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
+	iKeys |= (1<<8|1<<9);
 
 	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_MAN_MODELS_ID);
 }
@@ -307,17 +309,11 @@ Show_WomanMenu(iPlayer, iPage = 0) {
 		else if(g_iMenuPosition[iPlayer]) {
 			iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\d8. %l", "CM_MENU_NEXT");
 		}
-		if (g_iMenuPosition[iPlayer]) {
-            iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r9. %l", "CM_MENU_BACK");
-            iKeys |= (1<<8);
-        }
-		else {
-            iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\d9. %l", "CM_MENU_BACK");
-		}
 	}
 
-	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. &l", "CM_MENU_EXIT");
-	iKeys |= (1<<9);
+	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r9. %l", "CM_MENU_BACK");
+	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
+	iKeys |= (1<<8|1<<9);
 
 	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_WOMAN_MODELS_ID);
 }
@@ -344,7 +340,7 @@ Show_WomanMenu(iPlayer, iPage = 0) {
 
 @TakeOff(iPlayer) {
 	SetGlobalTransTarget(iPlayer);
-	client_print_color(iPlayer, print_team_default, "^1[^4%l^1 ^3%l", "CM_PREFIX", "CM_CHAT_TAKEOFF");
+	client_print_color(iPlayer, print_team_default, "^1[^4%l^1] ^3%l", "CM_PREFIX", "CM_CHAT_TAKEOFF");
 	g_sPlayerModel[iPlayer][eEnable] = false;
 	g_sPlayerModel[iPlayer][eModel] = -1;
 	if(is_user_alive(iPlayer)) {
@@ -356,7 +352,7 @@ Show_WomanMenu(iPlayer, iPage = 0) {
 	ArrayGetArray(g_aModels, iModel, aModelData);
 
 	SetGlobalTransTarget(iPlayer);
-	client_print_color(iPlayer, print_team_default, "^1[^4%l^1 ^3%l", "CM_PREFIX", "CM_CHAT_TAKEON", aModelData[eModelName]);
+	client_print_color(iPlayer, print_team_default, "^1[^4%l^1] ^3%l", "CM_PREFIX", "CM_CHAT_TAKEON", aModelData[eModelName]);
 	g_sPlayerModel[iPlayer][eEnable] = true;
 	g_sPlayerModel[iPlayer][eModel] = iModel;
 	if(is_user_alive(iPlayer)) {

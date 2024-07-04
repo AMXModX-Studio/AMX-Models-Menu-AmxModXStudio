@@ -51,7 +51,14 @@
 + Add dictionary
 
 0.11.1
-+ Fix #2
++ Fix cmds
 
 0.11.2
-+ bugFix #2
++ Fix Array for dynamic menu's
+
+0.11.3
++ Fix Path to ini
++ Add fail state
++ Fix menu's
++ Fix msg takeoff/takeon
++ Add Change View
