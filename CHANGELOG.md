@@ -62,3 +62,7 @@
 + Fix menu's
 + Fix msg takeoff/takeon
 + Add Change View
+
+1.0
++ Add count load models in console msg 
++ Add `No Access` msg in chat

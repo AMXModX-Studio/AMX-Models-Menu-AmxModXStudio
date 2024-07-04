@@ -1,3 +1,4 @@
+[en]
 CM_MENU_MAIN_TITLE = Меню моделей
 CM_MENU_MAIN_TAKEOFF = Снять модель
 CM_MENU_MAIN_MAN = Мужские модели
@@ -6,6 +7,25 @@ CM_MENU_MAIN_WOMAN = Женские модели
 CM_MENU_MAN_TITLE = Мужские модели
 CM_MENU_WOMAN_TITLE = Женские модели
 
+CM_CHAT_NO_ACCESS = У Вас нет доступа
+CM_CHAT_TAKEOFF = Вы сняли модель
+CM_CHAT_TAKEON = Вы установиль модель ^3%s
+
+CM_PREFIX = AMXModX
+CM_MENU_NEXT = Вперёд
+CM_MENU_BACK = Назад
+CM_MENU_EXIT = Выход
+
+[ru]
+CM_MENU_MAIN_TITLE = Меню моделей
+CM_MENU_MAIN_TAKEOFF = Снять модель
+CM_MENU_MAIN_MAN = Мужские модели
+CM_MENU_MAIN_WOMAN = Женские модели
+
+CM_MENU_MAN_TITLE = Мужские модели
+CM_MENU_WOMAN_TITLE = Женские модели
+
+CM_CHAT_NO_ACCESS = У Вас нет доступа
 CM_CHAT_TAKEOFF = Вы сняли модель
 CM_CHAT_TAKEON = Вы установиль модель ^3%s
 

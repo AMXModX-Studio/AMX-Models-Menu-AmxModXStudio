@@ -2,12 +2,10 @@
 #include <reapi>
 
 #define AUTHOR "NightMira"
-#define VERSION "0.11.3"
-#define PLUGIN "[ReAPI] Custom Model + Menu"
+#define VERSION "1.0"
+#define PLUGIN "[ReAPI] Custom Model"
 
 #define ACCESS ADMIN_LEVEL_H
-
-native cam(id);
 
 new const MODELS_PER_PAGE = 7;
 
@@ -98,6 +96,8 @@ public plugin_precache() {
 	else {
 		set_fail_state("[CM] File '%s' not found!", sPath);
 	}
+	new i = ArraySize(g_aModels);
+	server_print("[CM] Load %d models", i);
 }
 
 public plugin_init() {
@@ -128,6 +128,7 @@ public plugin_init() {
 		return Show_MainMenu(iPlayer);
 	}
 	else {
+		client_print_color(iPlayer, print_team_default, "^1[^4%l^1] ^3%l", "CM_PREFIX", "CM_CHAT_NO_ACCESS");
 		return 0;
 	}
 }
@@ -135,7 +136,7 @@ public plugin_init() {
 Show_MainMenu(iPlayer) {
 	SetGlobalTransTarget(iPlayer);
 
-	new sMenu[MAX_MENU_LENGTH], iKeys = (1<<1|1<<2|1<<3|1<<9), 
+	new sMenu[MAX_MENU_LENGTH], iKeys = (1<<1|1<<2||1<<9), 
 	iLen = formatex(sMenu, charsmax(sMenu), "\w%l^n^n", "CM_MENU_MAIN_TITLE");
 	if(g_sPlayerModel[iPlayer][eEnable]) {
 		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r1. \y%l^n", "CM_MENU_MAIN_TAKEOFF");
@@ -146,8 +147,6 @@ Show_MainMenu(iPlayer) {
 	}
 	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r2. \y%l^n", "CM_MENU_MAIN_MAN");
 	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r3. \y%l^n", "CM_MENU_MAIN_WOMAN");
-
-	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r4. \yCamera^n");
 
 	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
 	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_MAIN_ID);
@@ -165,7 +164,6 @@ Show_MainMenu(iPlayer) {
 		case 2: {
 			return Show_WomanMenu(iPlayer);
 		}
-		case 3: cam(iPlayer);
 	}
 	return 0;
 }
@@ -382,4 +380,13 @@ public fwdSetClientUserInfoModel_Pre(const iPlayer, infobuffer[], szNewModel[])
 			SetHookChainArg(3, ATYPE_STRING, aModelData[eModelPath]);
 	}		
 	return HC_CONTINUE;
+}
+
+public plugin_natives() {
+	server_print("*--------------------------------------------------*");
+	server_print("[ReAPI] Custom Models + Menu");
+	server_print("Copyright (c) 2024 AMXModX Studio");
+	server_print("Author NightMira");
+	server_print("All rights reserved");
+	server_print("*--------------------------------------------------*");
 }
