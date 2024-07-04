@@ -102,6 +102,9 @@ public plugin_init() {
 	for(new i = 0; i < sizeof(cmds); i++) {
 		register_clcmd(cmds[i], "@Command_Menu");
 	}
+	for (new i = 1; i <= MaxClients; i++) {
+		g_aMenuItems[i] = ArrayCreate(1, 0);
+	}
 
 	register_dictionary("custom_model.txt");
 
@@ -119,7 +122,9 @@ public plugin_init() {
 	if(iFlags & ACCESS) {
 		return Show_MainMenu(iPlayer);
 	}
-	return 0;
+	else {
+		return 0;
+	}
 }
 
 Show_MainMenu(iPlayer) {
