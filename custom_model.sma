@@ -2,7 +2,7 @@
 #include <reapi>
 
 #define AUTHOR "NightMira"
-#define VERSION "1.0"
+#define VERSION "1.0.1"
 #define PLUGIN "[ReAPI] Custom Model"
 
 #define ACCESS ADMIN_LEVEL_H
@@ -136,7 +136,7 @@ public plugin_init() {
 Show_MainMenu(iPlayer) {
 	SetGlobalTransTarget(iPlayer);
 
-	new sMenu[MAX_MENU_LENGTH], iKeys = (1<<1|1<<2||1<<9), 
+	new sMenu[MAX_MENU_LENGTH], iKeys = (1<<1|1<<2|1<<9), 
 	iLen = formatex(sMenu, charsmax(sMenu), "\w%l^n^n", "CM_MENU_MAIN_TITLE");
 	if(g_sPlayerModel[iPlayer][eEnable]) {
 		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r1. \y%l^n", "CM_MENU_MAIN_TAKEOFF");
