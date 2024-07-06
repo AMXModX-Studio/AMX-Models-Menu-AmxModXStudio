@@ -66,3 +66,6 @@
 1.0
 + Add count load models in console msg 
 + Add `No Access` msg in chat
+
+1.0.1
++ Fix Main menu
