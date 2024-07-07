@@ -3,6 +3,7 @@ CM_MENU_MAIN_TITLE = Меню моделей
 CM_MENU_MAIN_TAKEOFF = Снять модель
 CM_MENU_MAIN_MAN = Мужские модели
 CM_MENU_MAIN_WOMAN = Женские модели
+CM_MENU_MAIN_CUSTOM = Личные модели
 
 CM_MENU_MAN_TITLE = Мужские модели
 CM_MENU_WOMAN_TITLE = Женские модели
@@ -21,6 +22,7 @@ CM_MENU_MAIN_TITLE = Меню моделей
 CM_MENU_MAIN_TAKEOFF = Снять модель
 CM_MENU_MAIN_MAN = Мужские модели
 CM_MENU_MAIN_WOMAN = Женские модели
+CM_MENU_MAIN_CUSTOM = Личные модели
 
 CM_MENU_MAN_TITLE = Мужские модели
 CM_MENU_WOMAN_TITLE = Женские модели

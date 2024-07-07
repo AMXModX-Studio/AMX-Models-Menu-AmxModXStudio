@@ -72,4 +72,4 @@
 
 1.0.2
 + Added a menu item
-+ 
++ Fix

@@ -2,7 +2,7 @@
 #include <reapi>
 
 #define AUTHOR "NightMira"
-#define VERSION "1.0.1"
+#define VERSION "1.0.2-dev"
 #define PLUGIN "[ReAPI] Custom Model"
 
 #define ACCESS ADMIN_LEVEL_H
@@ -24,7 +24,6 @@ enum _: eModelData {
 
 enum _: ePlayerData {
 	eEnable,
-	eDefault[MAX_NAME_LENGTH],
 	eModel
 }
 new g_sPlayerModel[MAX_PLAYERS + 1][ePlayerData];
@@ -122,6 +121,11 @@ public plugin_init() {
 
 }
 
+public client_putinserver(iPlayer) {
+	g_sPlayerModel[iPlayer][eEnable] = false;
+	g_sPlayerModel[iPlayer][eModel] = -1;
+}
+
 @Command_Menu(iPlayer) {
 	new iFlags = get_user_flags(iPlayer);
 	if(iFlags & ACCESS) {
@@ -149,7 +153,12 @@ Show_MainMenu(iPlayer) {
 	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r3. \y%l^n", "CM_MENU_MAIN_WOMAN");
 	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r4. \d%l^n", "CM_MENU_MAIN_CUSTOM");
 
-	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
+	if(get_user_flags(iPlayer) & ADMIN_RCON) {
+		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
+		formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n^n\dv. \r%s", VERSION);
+	}
+	else formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
+
 	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_MAIN_ID);
 }
 
