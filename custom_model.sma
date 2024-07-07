@@ -147,6 +147,7 @@ Show_MainMenu(iPlayer) {
 	}
 	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r2. \y%l^n", "CM_MENU_MAIN_MAN");
 	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r3. \y%l^n", "CM_MENU_MAIN_WOMAN");
+	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r4. \d%l^n", "CM_MENU_MAIN_CUSTOM");
 
 	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
 	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_MAIN_ID);

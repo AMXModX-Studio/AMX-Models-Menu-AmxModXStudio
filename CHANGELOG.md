@@ -69,3 +69,7 @@
 
 1.0.1
 + Fix Main menu
+
+1.0.2
++ Added a menu item
++ 
