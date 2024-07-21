@@ -2,7 +2,7 @@
 #include <reapi>
 
 #define AUTHOR "NightMira"
-#define VERSION "1.0.2-dev"
+#define VERSION "1.0.3-dev"
 #define PLUGIN "[ReAPI] Custom Model"
 
 #define ACCESS ADMIN_LEVEL_H
@@ -17,8 +17,10 @@ new const MENU_MAN_MODELS_ID[] = "Man Models Menu"
 new const MENU_WOMAN_MODELS_ID[] = "Woman Models Menu"
 
 enum _: eModelData {
+	eType[MAX_NAME_LENGTH],
 	eTypeKey[MAX_NAME_LENGTH],
-	eModelPath[MAX_RESOURCE_PATH_LENGTH],
+	eTypeValue[MAX_NAME_LENGTH],
+	eModelPath[MAX_NAME_LENGTH],
 	eModelName[MAX_NAME_LENGTH]
 };
 
@@ -30,11 +32,13 @@ new g_sPlayerModel[MAX_PLAYERS + 1][ePlayerData];
 
 new Array:g_aMenuItems[MAX_PLAYERS + 1], g_iMenuPosition[MAX_PLAYERS + 1];
 new Array:g_aModels;
+new Array:g_aCustomModels;
 
 public plugin_precache() {
 	register_plugin(PLUGIN, VERSION, AUTHOR);
 
-	g_aModels = ArrayCreate(eModelData, 0);
+	g_aModels = ArrayCreate(eModelData - 1, 0);
+	g_aCustomModels = ArrayCreate(eModelData, 0);
 
 	new sPath[MAX_RESOURCE_PATH_LENGTH];
 	get_localinfo("amxx_configsdir", sPath, charsmax(sPath));
@@ -48,17 +52,32 @@ public plugin_precache() {
 	if(file_exists(sPath)) {
 		new hFile = fopen(sPath, "rt");
 		if(hFile) {
+			new iLine = 0;
 			new sBuffer[128];
-			new sTypeModel[MAX_NAME_LENGTH];
-			new sModelPath[MAX_RESOURCE_PATH_LENGTH];
+			new sType[MAX_NAME_LENGTH],
+			new sTypeKey[MAX_NAME_LENGTH],
+			new sTypeValue[MAX_NAME_LENGTH],
+			new sModelPath[MAX_NAME_LENGTH],
 			new sModelName[MAX_NAME_LENGTH]
 
 			while(!feof(hFile)) {
+				iLine++;
 				fgets(hFile, sBuffer, charsmax(sBuffer));
 				trim(sBuffer);
 
 				if(sBuffer[0] == EOS || sBuffer[0] == ';') continue;
-
+				
+				switch(parse(sBuffer)) {
+					case 4: {
+						g_aMenuItems
+					}
+					case 5: {
+						g_aCustomModels
+					}
+					default: {
+						log_amx("[WARNING] [%d] Incorrect line '%s'", iLine, sBuffer);
+					}
+				}
 				if(parse(sBuffer, 
 					sTypeModel, charsmax(sTypeModel), 
 					sModelPath, charsmax(sModelPath), 

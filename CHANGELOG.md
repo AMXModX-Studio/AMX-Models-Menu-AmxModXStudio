@@ -73,3 +73,7 @@
 1.0.2
 + Added a menu item
 + Fix
+
+1.0.3-dev
++ Add `g_acustomModels`
++ Replace `precache`
