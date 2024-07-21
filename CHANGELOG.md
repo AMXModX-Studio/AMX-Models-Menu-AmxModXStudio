@@ -83,3 +83,8 @@
 
 1.0.4-dev
 + Add save Model Data in precache
+
+1.0.5-dev 
++ Change Main menu
++ Change cmd-function
++ Add Lang line for Main menu

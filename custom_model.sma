@@ -2,7 +2,7 @@
 #include <reapi>
 
 #define AUTHOR "NightMira"
-#define VERSION "1.0.4-dev"
+#define VERSION "1.0.5-dev"
 #define PLUGIN "[ReAPI] Custom Model"
 
 #define ACCESS ADMIN_LEVEL_H
@@ -168,20 +168,14 @@ public client_putinserver(iPlayer) {
 }
 
 @Command_Menu(iPlayer) {
-	new iFlags = get_user_flags(iPlayer);
-	if(iFlags & ACCESS) {
-		return Show_MainMenu(iPlayer);
-	}
-	else {
-		client_print_color(iPlayer, print_team_default, "^1[^4%l^1] ^3%l", "CM_PREFIX", "CM_CHAT_NO_ACCESS");
-		return 0;
-	}
+	return Show_MainMenu(iPlayer);
 }
 
 Show_MainMenu(iPlayer) {
+	new iFlags = get_user_flags(iPlayer);
 	SetGlobalTransTarget(iPlayer);
 
-	new sMenu[MAX_MENU_LENGTH], iKeys = (1<<1|1<<2|1<<9), 
+	new sMenu[MAX_MENU_LENGTH], iKeys = (1<<1|1<<2|1<<4|1<<9), 
 	iLen = formatex(sMenu, charsmax(sMenu), "\w%l^n^n", "CM_MENU_MAIN_TITLE");
 	if(g_sPlayerModel[iPlayer][eEnable]) {
 		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r1. \y%l^n", "CM_MENU_MAIN_TAKEOFF");
@@ -190,15 +184,25 @@ Show_MainMenu(iPlayer) {
 	else {
 		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\d1. %l^n", "CM_MENU_MAIN_TAKEOFF");
 	}
-	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r2. \y%l^n", "CM_MENU_MAIN_MAN");
-	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r3. \y%l^n", "CM_MENU_MAIN_WOMAN");
-	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r4. \d%l^n", "CM_MENU_MAIN_CUSTOM");
-
-	if(get_user_flags(iPlayer) & ADMIN_RCON) {
-		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
-		formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n^n\dv. \r%s", VERSION);
+	if(iFlags & ACCESS) {
+		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r2. \y%l^n", "CM_MENU_MAIN_MAN");
+		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r3. \y%l^n", "CM_MENU_MAIN_WOMAN");
+		iKeys |= (1<<1|1<<1);
 	}
-	else formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
+	else {
+		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\d2. %l^n", "CM_MENU_MAIN_MAN");
+		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\d3. %l^n", "CM_MENU_MAIN_WOMAN");
+	}
+	if(is_user_steam(iPlayer)) {
+		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r4. \y%l^n", "CM_MENU_MAIN_STEAM");
+		iKeys |= (1<<3);
+	}
+	else {
+		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\d4. %l^n", "CM_MENU_MAIN_STEAM");
+	}
+	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r5. \y%l^n", "CM_MENU_MAIN_CUSTOM");
+
+	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
 
 	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_MAIN_ID);
 }
@@ -214,6 +218,12 @@ Show_MainMenu(iPlayer) {
 		}
 		case 2: {
 			return Show_WomanMenu(iPlayer);
+		}
+		case 3: {
+			return Show_SteamMenu(iPlayer);
+		}
+		case 4: {
+			return Show_CustomMenu(iPlayer);
 		}
 	}
 	return 0;
