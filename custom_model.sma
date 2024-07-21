@@ -2,7 +2,7 @@
 #include <reapi>
 
 #define AUTHOR "NightMira"
-#define VERSION "1.0.3-dev"
+#define VERSION "1.0.3.1-dev"
 #define PLUGIN "[ReAPI] Custom Model"
 
 #define ACCESS ADMIN_LEVEL_H
@@ -54,11 +54,11 @@ public plugin_precache() {
 		if(hFile) {
 			new iLine = 0;
 			new sBuffer[128];
-			new sType[MAX_NAME_LENGTH],
-			new sTypeKey[MAX_NAME_LENGTH],
-			new sTypeValue[MAX_NAME_LENGTH],
-			new sModelPath[MAX_NAME_LENGTH],
-			new sModelName[MAX_NAME_LENGTH]
+			new sType[MAX_NAME_LENGTH];
+			new sTypeKey[MAX_NAME_LENGTH];
+			new sTypeValue[MAX_NAME_LENGTH];
+			new sModelPath[MAX_NAME_LENGTH];
+			new sModelName[MAX_NAME_LENGTH];
 
 			while(!feof(hFile)) {
 				iLine++;
