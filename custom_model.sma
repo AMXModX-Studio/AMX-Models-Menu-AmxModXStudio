@@ -2,7 +2,9 @@
 #include <reapi>
 
 #define AUTHOR "NightMira"
+<<<<<<<<< Temporary merge branch 1
 #define VERSION "1.0.3.1-dev"
+>>>>>>> refs/remotes/origin/feature-#4
 #define PLUGIN "[ReAPI] Custom Model"
 
 #define ACCESS ADMIN_LEVEL_H
@@ -54,11 +56,13 @@ public plugin_precache() {
 		if(hFile) {
 			new iLine = 0;
 			new sBuffer[128];
+<<<<<<<<< Temporary merge branch 1
 			new sType[MAX_NAME_LENGTH];
 			new sTypeKey[MAX_NAME_LENGTH];
 			new sTypeValue[MAX_NAME_LENGTH];
 			new sModelPath[MAX_NAME_LENGTH];
 			new sModelName[MAX_NAME_LENGTH];
+>>>>>>> refs/remotes/origin/feature-#4
 
 			while(!feof(hFile)) {
 				iLine++;
