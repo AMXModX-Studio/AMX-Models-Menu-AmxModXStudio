@@ -2,9 +2,7 @@
 #include <reapi>
 
 #define AUTHOR "NightMira"
-<<<<<<<<< Temporary merge branch 1
-#define VERSION "1.0.3.1-dev"
->>>>>>> refs/remotes/origin/feature-#4
+#define VERSION "1.0.4-dev"
 #define PLUGIN "[ReAPI] Custom Model"
 
 #define ACCESS ADMIN_LEVEL_H
@@ -39,7 +37,7 @@ new Array:g_aCustomModels;
 public plugin_precache() {
 	register_plugin(PLUGIN, VERSION, AUTHOR);
 
-	g_aModels = ArrayCreate(eModelData - 1, 0);
+	g_aModels = ArrayCreate(eModelData, 0);
 	g_aCustomModels = ArrayCreate(eModelData, 0);
 
 	new sPath[MAX_RESOURCE_PATH_LENGTH];
@@ -56,16 +54,15 @@ public plugin_precache() {
 		if(hFile) {
 			new iLine = 0;
 			new sBuffer[128];
-<<<<<<<<< Temporary merge branch 1
 			new sType[MAX_NAME_LENGTH];
 			new sTypeKey[MAX_NAME_LENGTH];
 			new sTypeValue[MAX_NAME_LENGTH];
 			new sModelPath[MAX_NAME_LENGTH];
 			new sModelName[MAX_NAME_LENGTH];
->>>>>>> refs/remotes/origin/feature-#4
 
 			while(!feof(hFile)) {
 				iLine++;
+				new sModel[MAX_RESOURCE_PATH_LENGTH];
 				fgets(hFile, sBuffer, charsmax(sBuffer));
 				trim(sBuffer);
 
@@ -73,29 +70,21 @@ public plugin_precache() {
 				
 				switch(parse(sBuffer)) {
 					case 4: {
-						g_aMenuItems
-					}
-					case 5: {
-						g_aCustomModels
-					}
-					default: {
-						log_amx("[WARNING] [%d] Incorrect line '%s'", iLine, sBuffer);
-					}
-				}
-				if(parse(sBuffer, 
-					sTypeModel, charsmax(sTypeModel), 
-					sModelPath, charsmax(sModelPath), 
-					sModelName, charsmax(sModelName)
-				) == 3) {
-					if(sTypeModel[0] == 'w' || sTypeModel[0] == 'm') {
-						new sModel[64];
+						parse(sBuffer, 
+						sType, charsmax(sType),
+						sTypeKey, charsmax(sTypeKey),
+						sModelPath, charsmax(sModelPath),
+						sModelName, charsmax(sModelName));
+
 						formatex(sModel, charsmax(sModel), "models/player/%s/%s.mdl", sModelPath, sModelPath);
 						if(file_exists(sModel)) {
 							if(sModelName[0]) {
 								precache_model(sModel);
 
 								new sModelData[eModelData];
-								sModelData[eTypeKey] = sTypeModel;
+								sModelData[eType] = sType;
+								sModelData[eTypeKey] = sTypeKey;
+								sModelData[eTypeValue] = 0;
 								sModelData[eModelPath] = sModelPath;
 								sModelData[eModelName] = sModelName;
 								ArrayPushArray(g_aModels, sModelData);
@@ -108,8 +97,37 @@ public plugin_precache() {
 							log_amx("[WARNING] Model '%s' not found.", sModelPath);
 						}
 					}
-					else {
-						log_amx("[WARNING] Incorrect Key for Model '%s'.", sModelPath);
+					case 5: {
+						parse(sBuffer, 
+						sType, charsmax(sType),
+						sTypeKey, charsmax(sTypeKey),
+						sTypeValue, charsmax(sTypeValue),
+						sModelPath, charsmax(sModelPath),
+						sModelName, charsmax(sModelName));
+
+						formatex(sModel, charsmax(sModel), "models/player/%s/%s.mdl", sModelPath, sModelPath);
+						if(file_exists(sModel)) {
+							if(sModelName[0]) {
+								precache_model(sModel);
+
+								new sModelData[eModelData];
+								sModelData[eType] = sType;
+								sModelData[eTypeKey] = sTypeKey;
+								sModelData[eTypeValue] = eTypeValue;
+								sModelData[eModelPath] = sModelPath;
+								sModelData[eModelName] = sModelName;
+								ArrayPushArray(g_aCustomModels, sModelData);
+							}
+							else {
+								log_amx("[WARNING] No Name for Model '%s'.", sModelPath);
+							}
+						}
+						else {
+							log_amx("[WARNING] Model '%s' not found.", sModelPath);
+						}
+					}
+					default: {
+						log_amx("[WARNING] [%d] Incorrect line '%s'", iLine, sBuffer);
 					}
 				}
 			}
