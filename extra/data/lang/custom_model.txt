@@ -8,6 +8,8 @@ CM_MENU_MAIN_CUSTOM = Личные модели
 
 CM_MENU_MAN_TITLE = Мужские модели
 CM_MENU_WOMAN_TITLE = Женские модели
+CM_MENU_STEAM_TITLE = Steam модели
+CM_MENU_CUSTOM_TITLE = Личные модели
 
 CM_CHAT_NO_ACCESS = У Вас нет доступа
 CM_CHAT_TAKEOFF = Вы сняли модель
@@ -28,6 +30,8 @@ CM_MENU_MAIN_CUSTOM = Личные модели
 
 CM_MENU_MAN_TITLE = Мужские модели
 CM_MENU_WOMAN_TITLE = Женские модели
+CM_MENU_STEAM_TITLE = Steam модели
+CM_MENU_CUSTOM_TITLE = Личные модели
 
 CM_CHAT_NO_ACCESS = У Вас нет доступа
 CM_CHAT_TAKEOFF = Вы сняли модель

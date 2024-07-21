@@ -88,3 +88,9 @@
 + Change Main menu
 + Change cmd-function
 + Add Lang line for Main menu
+
+1.1
++ Add Steam menu
++ Add Custom menu
++ Change ton-toff
++ Change fwd's

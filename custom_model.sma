@@ -2,7 +2,7 @@
 #include <reapi>
 
 #define AUTHOR "NightMira"
-#define VERSION "1.0.5-dev"
+#define VERSION "1.1"
 #define PLUGIN "[ReAPI] Custom Model"
 
 #define ACCESS ADMIN_LEVEL_H
@@ -15,6 +15,8 @@ new const CUSTOM_MODELS_FILE[] = "custom_models.ini";
 new const MENU_MAIN_ID[] = "Main Menu"
 new const MENU_MAN_MODELS_ID[] = "Man Models Menu"
 new const MENU_WOMAN_MODELS_ID[] = "Woman Models Menu"
+new const MENU_STEAM_MODELS_ID[] = "Steam Models Menu"
+new const MENU_CUSTOM_MODELS_ID[] = "Custom Models Menu"
 
 enum _: eModelData {
 	eType[MAX_NAME_LENGTH],
@@ -26,6 +28,7 @@ enum _: eModelData {
 
 enum _: ePlayerData {
 	eEnable,
+	eCustom,
 	eModel
 }
 new g_sPlayerModel[MAX_PLAYERS + 1][ePlayerData];
@@ -68,66 +71,61 @@ public plugin_precache() {
 
 				if(sBuffer[0] == EOS || sBuffer[0] == ';') continue;
 				
-				switch(parse(sBuffer)) {
-					case 4: {
-						parse(sBuffer, 
-						sType, charsmax(sType),
-						sTypeKey, charsmax(sTypeKey),
-						sModelPath, charsmax(sModelPath),
-						sModelName, charsmax(sModelName));
-
-						formatex(sModel, charsmax(sModel), "models/player/%s/%s.mdl", sModelPath, sModelPath);
-						if(file_exists(sModel)) {
-							if(sModelName[0]) {
-								precache_model(sModel);
-
-								new sModelData[eModelData];
-								sModelData[eType] = sType;
-								sModelData[eTypeKey] = sTypeKey;
-								sModelData[eTypeValue] = 0;
-								sModelData[eModelPath] = sModelPath;
-								sModelData[eModelName] = sModelName;
-								ArrayPushArray(g_aModels, sModelData);
-							}
-							else {
-								log_amx("[WARNING] No Name for Model '%s'.", sModelPath);
-							}
-						}
-						else {
-							log_amx("[WARNING] Model '%s' not found.", sModelPath);
-						}
-					}
-					case 5: {
-						parse(sBuffer, 
+				if(parse(sBuffer, 
 						sType, charsmax(sType),
 						sTypeKey, charsmax(sTypeKey),
 						sTypeValue, charsmax(sTypeValue),
 						sModelPath, charsmax(sModelPath),
-						sModelName, charsmax(sModelName));
+						sModelName, charsmax(sModelName)
+					) == 5) {
 
-						formatex(sModel, charsmax(sModel), "models/player/%s/%s.mdl", sModelPath, sModelPath);
-						if(file_exists(sModel)) {
-							if(sModelName[0]) {
-								precache_model(sModel);
+					formatex(sModel, charsmax(sModel), "models/player/%s/%s.mdl", sModelPath, sModelPath);
+					if(file_exists(sModel)) {
+						if(sModelName[0]) {
+							precache_model(sModel);
 
-								new sModelData[eModelData];
-								sModelData[eType] = sType;
-								sModelData[eTypeKey] = sTypeKey;
-								sModelData[eTypeValue] = eTypeValue;
-								sModelData[eModelPath] = sModelPath;
-								sModelData[eModelName] = sModelName;
-								ArrayPushArray(g_aCustomModels, sModelData);
-							}
-							else {
-								log_amx("[WARNING] No Name for Model '%s'.", sModelPath);
-							}
+							new sModelData[eModelData];
+							sModelData[eType] = sType;
+							sModelData[eTypeKey] = sTypeKey;
+							sModelData[eTypeValue] = eTypeValue;
+							sModelData[eModelPath] = sModelPath;
+							sModelData[eModelName] = sModelName;
+							ArrayPushArray(g_aCustomModels, sModelData);
 						}
 						else {
-							log_amx("[WARNING] Model '%s' not found.", sModelPath);
+							log_amx("[WARNING] No Name for Model '%s'.", sModelPath);
 						}
 					}
-					default: {
-						log_amx("[WARNING] [%d] Incorrect line '%s'", iLine, sBuffer);
+					else {
+						log_amx("[WARNING] Model '%s' not found.", sModelPath);
+					}
+				}
+				else if(parse(sBuffer, 
+							sType, charsmax(sType),
+							sTypeKey, charsmax(sTypeKey),
+							sModelPath, charsmax(sModelPath),
+							sModelName, charsmax(sModelName)
+						) == 4) {
+
+					formatex(sModel, charsmax(sModel), "models/player/%s/%s.mdl", sModelPath, sModelPath);
+					if(file_exists(sModel)) {
+						if(sModelName[0]) {
+							precache_model(sModel);
+
+							new sModelData[eModelData];
+							sModelData[eType] = sType;
+							sModelData[eTypeKey] = sTypeKey;
+							sModelData[eTypeValue] = 0;
+							sModelData[eModelPath] = sModelPath;
+							sModelData[eModelName] = sModelName;
+							ArrayPushArray(g_aModels, sModelData);
+						}
+						else {
+							log_amx("[WARNING] No Name for Model '%s'.", sModelPath);
+						}
+					}
+					else {
+						log_amx("[WARNING] Model '%s' not found.", sModelPath);
 					}
 				}
 			}
@@ -138,6 +136,8 @@ public plugin_precache() {
 	}
 	new i = ArraySize(g_aModels);
 	server_print("[CM] Load %d models", i);
+	i = ArraySize(g_aCustomModels);
+	server_print("[CM] Load %d custom models", i);
 }
 
 public plugin_init() {
@@ -156,6 +156,8 @@ public plugin_init() {
 	register_menucmd(register_menuid(MENU_MAIN_ID), 1023, "@Handel_MainMenu");
 	register_menucmd(register_menuid(MENU_MAN_MODELS_ID), 1023, "@Handle_ManMenu");
 	register_menucmd(register_menuid(MENU_WOMAN_MODELS_ID), 1023, "@Handle_WomanMenu");
+	register_menucmd(register_menuid(MENU_STEAM_MODELS_ID), 1023, "@Handle_SteamMenu");
+	register_menucmd(register_menuid(MENU_CUSTOM_MODELS_ID), 1023, "@Handle_CustomMenu");
 
 	RegisterHookChain(RG_CBasePlayer_Spawn, "fwdPlayerSpawn_Post", true);
 	RegisterHookChain(RG_CBasePlayer_SetClientUserInfoModel, "fwdSetClientUserInfoModel_Pre", false);
@@ -164,6 +166,7 @@ public plugin_init() {
 
 public client_putinserver(iPlayer) {
 	g_sPlayerModel[iPlayer][eEnable] = false;
+	g_sPlayerModel[iPlayer][eCustom] = false;
 	g_sPlayerModel[iPlayer][eModel] = -1;
 }
 
@@ -306,7 +309,7 @@ Show_ManMenu(iPlayer, iPage = 0) {
 		}
 		default: {
 			new iModelId = ArrayGetCell(g_aMenuItems[iPlayer], g_iMenuPosition[iPlayer] * MODELS_PER_PAGE + iKey);
-			@TakeOn(iPlayer, iModelId);
+			@TakeOn(iPlayer, iModelId, .iCustom = 0);
 			return Show_ManMenu(iPlayer, g_iMenuPosition[iPlayer]);
 		}
 	}
@@ -390,8 +393,198 @@ Show_WomanMenu(iPlayer, iPage = 0) {
 		}
 		default: {
 			new iModelId = ArrayGetCell(g_aMenuItems[iPlayer], g_iMenuPosition[iPlayer] * MODELS_PER_PAGE + iKey);
-			@TakeOn(iPlayer, iModelId);
+			@TakeOn(iPlayer, iModelId, .iCustom = 0);
 			return Show_WomanMenu(iPlayer, g_iMenuPosition[iPlayer]);
+		}
+	}
+	return PLUGIN_HANDLED;
+}
+
+Show_SteamMenu(iPlayer, iPage = 0) {
+	if(iPage < 0) return Show_MainMenu(iPlayer);
+
+	ArrayClear(g_aMenuItems[iPlayer]);
+
+	new iAllModelsNum = ArraySize(g_aModels);
+	new aModelData[eModelData];
+
+	for(new i = 0; i < iAllModelsNum; i++) {
+		ArrayGetArray(g_aModels, i, aModelData);
+		if(aModelData[eTypeKey] == 's') {
+			ArrayPushCell(g_aMenuItems[iPlayer], i);
+		}
+	}
+
+	new iItemNum = ArraySize(g_aMenuItems[iPlayer]);
+	new bool:bSinglePage = bool:(iItemNum < 10);
+	new iItemPerPage = bSinglePage ? 9 : MODELS_PER_PAGE;
+	new i = min(iPage * iItemPerPage, iItemNum);
+	new iStart = i - (i % iItemPerPage);
+	new iEnd = min(iStart + iItemPerPage, iItemNum);
+
+	g_iMenuPosition[iPlayer] = iStart / iItemPerPage;
+
+	new sMenu[MAX_MENU_LENGTH], iItem, iKeys, iModel, iLen;
+
+	SetGlobalTransTarget(iPlayer);
+
+	if(bSinglePage) {
+		iLen = formatex(sMenu, charsmax(sMenu), "\w%l^n^n", "CM_MENU_STEAM_TITLE");
+	}
+	else {
+		iLen = formatex(sMenu, charsmax(sMenu), "\w%l \r[%d|%d]^n^n", "CM_MENU_STEAM_TITLE", g_iMenuPosition[iPlayer]+1, ((iItemNum - 1) / iItemPerPage) + 1);
+	}
+
+	for(i = iStart; i < iEnd; i++, iItem++) {
+		iModel = ArrayGetCell(g_aMenuItems[iPlayer], i);
+		ArrayGetArray(g_aModels, iModel, aModelData);
+
+		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r%d. \y%s^n", iItem + 1, aModelData[eModelName]);
+		iKeys |= (1<< iItem);
+	}
+
+	if(bSinglePage) {
+		for(i = iItem; i < MODELS_PER_PAGE; i++) {
+			iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n");
+		}
+
+		if(iEnd < iItemNum) {
+			iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r8. %l", "CM_MENU_NEXT");
+			iKeys |= (1<<7);
+		}
+		else if(g_iMenuPosition[iPlayer]) {
+			iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\d8. %l", "CM_MENU_NEXT");
+		}
+	}
+
+	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r9. %l", "CM_MENU_BACK");
+	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
+	iKeys |= (1<<8|1<<9);
+
+	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_MAN_MODELS_ID);
+}
+
+@Handle_SteamMenu(iPlayer, iKey) {
+	if(iKey == 9) {
+		return PLUGIN_HANDLED;
+	}
+	switch(iKey) {
+		case 7: {
+			return Show_ManMenu(iPlayer, ++g_iMenuPosition[iPlayer]);
+		}
+		case 8:{
+			return Show_ManMenu(iPlayer, --g_iMenuPosition[iPlayer]);
+		}
+		default: {
+			new iModelId = ArrayGetCell(g_aMenuItems[iPlayer], g_iMenuPosition[iPlayer] * MODELS_PER_PAGE + iKey);
+			@TakeOn(iPlayer, iModelId, .iCustom = 0);
+			return Show_ManMenu(iPlayer, g_iMenuPosition[iPlayer]);
+		}
+	}
+	return PLUGIN_HANDLED;
+}
+
+Show_CustomMenu(iPlayer, iPage = 0) {
+	if(iPage < 0) return Show_MainMenu(iPlayer);
+
+	new sSteam[MAX_NAME_LENGTH]; get_user_authid(iPlayer, sSteam, charsmax(sSteam));
+	new sName[MAX_NAME_LENGTH]; get_user_name(iPlayer, sName, charsmax(sName));
+	new sIp[MAX_NAME_LENGTH]; get_user_ip(iPlayer, sIp, charsmax(sIp));
+	new iFlags = get_user_flags(iPlayer);
+
+	ArrayClear(g_aMenuItems[iPlayer]);
+
+	new iAllModelsNum = ArraySize(g_aCustomModels);
+	new aModelData[eModelData];
+
+	for(new i = 0; i < iAllModelsNum; i++) {
+		ArrayGetArray(g_aCustomModels, i, aModelData);
+		if(aModelData[eTypeKey] == 's') {
+			if(equal(aModelData[eTypeValue], sSteam)) {
+				ArrayPushCell(g_aMenuItems[iPlayer], i);
+			}
+		}
+		if(aModelData[eTypeKey] == 'n') {
+			if(equal(aModelData[eTypeValue], sName)) {
+				ArrayPushCell(g_aMenuItems[iPlayer], i);
+			}
+		}
+		if(aModelData[eTypeKey] == 'i') {
+			if(equal(aModelData[eTypeValue], sIp)) {
+				ArrayPushCell(g_aMenuItems[iPlayer], i);
+			}
+		}
+		if(aModelData[eTypeKey] == 'f') {
+			if(iFlags & read_flags(aModelData[eTypeValue])) {
+				ArrayPushCell(g_aMenuItems[iPlayer], i);
+			}
+		}
+	}
+
+	new iItemNum = ArraySize(g_aMenuItems[iPlayer]);
+	new bool:bSinglePage = bool:(iItemNum < 10);
+	new iItemPerPage = bSinglePage ? 9 : MODELS_PER_PAGE;
+	new i = min(iPage * iItemPerPage, iItemNum);
+	new iStart = i - (i % iItemPerPage);
+	new iEnd = min(iStart + iItemPerPage, iItemNum);
+
+	g_iMenuPosition[iPlayer] = iStart / iItemPerPage;
+
+	new sMenu[MAX_MENU_LENGTH], iItem, iKeys, iModel, iLen;
+
+	SetGlobalTransTarget(iPlayer);
+
+	if(bSinglePage) {
+		iLen = formatex(sMenu, charsmax(sMenu), "\w%l^n^n", "CM_MENU_CUSTOM_TITLE");
+	}
+	else {
+		iLen = formatex(sMenu, charsmax(sMenu), "\w%l \r[%d|%d]^n^n", "CM_MENU_CUSTOM_TITLE", g_iMenuPosition[iPlayer]+1, ((iItemNum - 1) / iItemPerPage) + 1);
+	}
+
+	for(i = iStart; i < iEnd; i++, iItem++) {
+		iModel = ArrayGetCell(g_aMenuItems[iPlayer], i);
+		ArrayGetArray(g_aModels, iModel, aModelData);
+
+		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r%d. \y%s^n", iItem + 1, aModelData[eModelName]);
+		iKeys |= (1<< iItem);
+	}
+
+	if(bSinglePage) {
+		for(i = iItem; i < MODELS_PER_PAGE; i++) {
+			iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n");
+		}
+
+		if(iEnd < iItemNum) {
+			iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r8. %l", "CM_MENU_NEXT");
+			iKeys |= (1<<7);
+		}
+		else if(g_iMenuPosition[iPlayer]) {
+			iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\d8. %l", "CM_MENU_NEXT");
+		}
+	}
+
+	iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r9. %l", "CM_MENU_BACK");
+	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
+	iKeys |= (1<<8|1<<9);
+
+	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_MAN_MODELS_ID);
+}
+
+@Handle_CustomMenu(iPlayer, iKey) {
+	if(iKey == 9) {
+		return PLUGIN_HANDLED;
+	}
+	switch(iKey) {
+		case 7: {
+			return Show_ManMenu(iPlayer, ++g_iMenuPosition[iPlayer]);
+		}
+		case 8:{
+			return Show_ManMenu(iPlayer, --g_iMenuPosition[iPlayer]);
+		}
+		default: {
+			new iModelId = ArrayGetCell(g_aMenuItems[iPlayer], g_iMenuPosition[iPlayer] * MODELS_PER_PAGE + iKey);
+			@TakeOn(iPlayer, iModelId, .iCustom = 1);
+			return Show_ManMenu(iPlayer, g_iMenuPosition[iPlayer]);
 		}
 	}
 	return PLUGIN_HANDLED;
@@ -406,36 +599,51 @@ Show_WomanMenu(iPlayer, iPage = 0) {
 		rg_reset_user_model(iPlayer);
 	}
 }
-@TakeOn(iPlayer, iModel) {
-	new aModelData[eModelData];
-	ArrayGetArray(g_aModels, iModel, aModelData);
 
+@TakeOn(iPlayer, iModel, iCustom) {
+	new aModelData[eModelData];
+	if(iCustom) {
+		ArrayGetArray(g_aCustomModels, iModel, aModelData);
+	}
+	else {
+		ArrayGetArray(g_aModels, iModel, aModelData);
+	}
 	SetGlobalTransTarget(iPlayer);
 	client_print_color(iPlayer, print_team_default, "^1[^4%l^1] ^3%l", "CM_PREFIX", "CM_CHAT_TAKEON", aModelData[eModelName]);
 	g_sPlayerModel[iPlayer][eEnable] = true;
+	g_sPlayerModel[iPlayer][eCustom] = bool:iCustom;
 	g_sPlayerModel[iPlayer][eModel] = iModel;
 	if(is_user_alive(iPlayer)) {
 		rg_set_user_model(iPlayer, aModelData[eModelPath]);
 	}
 }
 
-public fwdPlayerSpawn_Post(iPlayer)
-{
+public fwdPlayerSpawn_Post(iPlayer) {
 	if(!is_user_alive(iPlayer))
 		return;
 	
 	new aModelData[eModelData];
 	if(g_sPlayerModel[iPlayer][eEnable]) {
-		ArrayGetArray(g_aModels, g_sPlayerModel[iPlayer][eModel], aModelData);
-		rg_set_user_model(iPlayer, aModelData[eModelPath]);
+		if(g_sPlayerModel[iPlayer][eCustom]) {
+			ArrayGetArray(g_aCustomModels, g_sPlayerModel[iPlayer][eModel], aModelData);
+			rg_set_user_model(iPlayer, aModelData[eModelPath]);
+		}
+		else {
+			ArrayGetArray(g_aModels, g_sPlayerModel[iPlayer][eModel], aModelData);
+			rg_set_user_model(iPlayer, aModelData[eModelPath]);
+		}
 	}
 }
 
-public fwdSetClientUserInfoModel_Pre(const iPlayer, infobuffer[], szNewModel[])
-{
+public fwdSetClientUserInfoModel_Pre(const iPlayer, infobuffer[], szNewModel[]) {
 	new aModelData[eModelData];
 	if(g_sPlayerModel[iPlayer][eEnable]) {
-		ArrayGetArray(g_aModels, g_sPlayerModel[iPlayer][eModel], aModelData);
+		if(g_sPlayerModel[iPlayer][eCustom]) {
+			ArrayGetArray(g_aCustomModels, g_sPlayerModel[iPlayer][eModel], aModelData);
+		}
+		else {
+			ArrayGetArray(g_aModels, g_sPlayerModel[iPlayer][eModel], aModelData);
+		}
 
 		if(strcmp(szNewModel, aModelData[eModelPath]) != 0)
 			SetHookChainArg(3, ATYPE_STRING, aModelData[eModelPath]);
