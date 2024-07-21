@@ -94,3 +94,6 @@
 + Add Custom menu
 + Change ton-toff
 + Change fwd's
+
+1.1.1
++ Fix bugs

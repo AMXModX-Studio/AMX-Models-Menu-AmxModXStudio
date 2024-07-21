@@ -2,7 +2,7 @@
 #include <reapi>
 
 #define AUTHOR "NightMira"
-#define VERSION "1.1"
+#define VERSION "1.1.1"
 #define PLUGIN "[ReAPI] Custom Model"
 
 #define ACCESS ADMIN_LEVEL_H
@@ -87,7 +87,7 @@ public plugin_precache() {
 							new sModelData[eModelData];
 							sModelData[eType] = sType;
 							sModelData[eTypeKey] = sTypeKey;
-							sModelData[eTypeValue] = eTypeValue;
+							sModelData[eTypeValue] = sTypeValue;
 							sModelData[eModelPath] = sModelPath;
 							sModelData[eModelName] = sModelName;
 							ArrayPushArray(g_aCustomModels, sModelData);
@@ -461,7 +461,7 @@ Show_SteamMenu(iPlayer, iPage = 0) {
 	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
 	iKeys |= (1<<8|1<<9);
 
-	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_MAN_MODELS_ID);
+	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_STEAM_MODELS_ID);
 }
 
 @Handle_SteamMenu(iPlayer, iKey) {
@@ -470,15 +470,15 @@ Show_SteamMenu(iPlayer, iPage = 0) {
 	}
 	switch(iKey) {
 		case 7: {
-			return Show_ManMenu(iPlayer, ++g_iMenuPosition[iPlayer]);
+			return Show_SteamMenu(iPlayer, ++g_iMenuPosition[iPlayer]);
 		}
 		case 8:{
-			return Show_ManMenu(iPlayer, --g_iMenuPosition[iPlayer]);
+			return Show_SteamMenu(iPlayer, --g_iMenuPosition[iPlayer]);
 		}
 		default: {
 			new iModelId = ArrayGetCell(g_aMenuItems[iPlayer], g_iMenuPosition[iPlayer] * MODELS_PER_PAGE + iKey);
 			@TakeOn(iPlayer, iModelId, .iCustom = 0);
-			return Show_ManMenu(iPlayer, g_iMenuPosition[iPlayer]);
+			return Show_SteamMenu(iPlayer, g_iMenuPosition[iPlayer]);
 		}
 	}
 	return PLUGIN_HANDLED;
@@ -489,7 +489,7 @@ Show_CustomMenu(iPlayer, iPage = 0) {
 
 	new sSteam[MAX_NAME_LENGTH]; get_user_authid(iPlayer, sSteam, charsmax(sSteam));
 	new sName[MAX_NAME_LENGTH]; get_user_name(iPlayer, sName, charsmax(sName));
-	new sIp[MAX_NAME_LENGTH]; get_user_ip(iPlayer, sIp, charsmax(sIp));
+	new sIp[MAX_NAME_LENGTH]; get_user_ip(iPlayer, sIp, charsmax(sIp), 1);
 	new iFlags = get_user_flags(iPlayer);
 
 	ArrayClear(g_aMenuItems[iPlayer]);
@@ -543,7 +543,7 @@ Show_CustomMenu(iPlayer, iPage = 0) {
 
 	for(i = iStart; i < iEnd; i++, iItem++) {
 		iModel = ArrayGetCell(g_aMenuItems[iPlayer], i);
-		ArrayGetArray(g_aModels, iModel, aModelData);
+		ArrayGetArray(g_aCustomModels, iModel, aModelData);
 
 		iLen += formatex(sMenu[iLen], charsmax(sMenu) - iLen, "\r%d. \y%s^n", iItem + 1, aModelData[eModelName]);
 		iKeys |= (1<< iItem);
@@ -567,7 +567,7 @@ Show_CustomMenu(iPlayer, iPage = 0) {
 	formatex(sMenu[iLen], charsmax(sMenu) - iLen, "^n\r0. %l", "CM_MENU_EXIT");
 	iKeys |= (1<<8|1<<9);
 
-	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_MAN_MODELS_ID);
+	return show_menu(iPlayer, iKeys, sMenu, -1, MENU_CUSTOM_MODELS_ID);
 }
 
 @Handle_CustomMenu(iPlayer, iKey) {
@@ -576,15 +576,15 @@ Show_CustomMenu(iPlayer, iPage = 0) {
 	}
 	switch(iKey) {
 		case 7: {
-			return Show_ManMenu(iPlayer, ++g_iMenuPosition[iPlayer]);
+			return Show_CustomMenu(iPlayer, ++g_iMenuPosition[iPlayer]);
 		}
 		case 8:{
-			return Show_ManMenu(iPlayer, --g_iMenuPosition[iPlayer]);
+			return Show_CustomMenu(iPlayer, --g_iMenuPosition[iPlayer]);
 		}
 		default: {
 			new iModelId = ArrayGetCell(g_aMenuItems[iPlayer], g_iMenuPosition[iPlayer] * MODELS_PER_PAGE + iKey);
 			@TakeOn(iPlayer, iModelId, .iCustom = 1);
-			return Show_ManMenu(iPlayer, g_iMenuPosition[iPlayer]);
+			return Show_CustomMenu(iPlayer, g_iMenuPosition[iPlayer]);
 		}
 	}
 	return PLUGIN_HANDLED;
